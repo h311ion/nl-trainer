@@ -2,73 +2,223 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NL Perfectum Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NL Trainer" />
+  <title>NL Schrijven Trainer (155)</title>
   <style>
-    body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 20px; background: #f4f5f7; color: #111; }
-    .card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
-    .meta { font-size: 13px; color: #666; margin-bottom: 8px; }
-    .nl { font-size: 22px; font-weight: 600; margin: 12px 0; }
-    .ans { display: none; padding: 12px; border-radius: 12px; background: #eef3ff; margin: 12px 0; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button { flex: 1; min-width: 110px; padding: 12px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .primary { background: #1a56db; color: #fff; }
-    .soft { background: #e5e7eb; color: #111; }
-    .ok { background: #15803d; color: #fff; }
-    .bad { background: #b91c1c; color: #fff; }
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #1a56db;
+      --primary-soft: #eef3ff;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --soft: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 580px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 12px; font-weight: 700; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.06);
+    }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .prompt { font-size: 19px; font-weight: 600; line-height: 1.4; margin: 8px 0 6px; }
+    .ru { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .input-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .input-box:focus { border-color: var(--primary); }
+    .feedback { display: none; padding: 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; margin: 10px 0 12px; }
+    .feedback.ok { display: block; background: var(--ok-soft); color: #14532d; }
+    .feedback.bad { display: block; background: var(--bad-soft); color: #7f1d1d; }
+    .feedback.info { display: block; background: var(--primary-soft); color: #1e3a8a; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    button.btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary { background: var(--primary); color: #fff; }
+    .soft { background: var(--soft); color: var(--text); }
+    .ok-btn { background: var(--ok); color: #fff; }
+    .bad-btn { background: var(--bad); color: #fff; }
+    .footer-actions { display: flex; justify-content: center; margin-top: 10px; }
+    .link-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .hint-line { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="meta" id="meta"></div>
-    <div class="nl" id="nl"></div>
-    <div class="ans" id="ans"></div>
-    <div class="row">
-      <button class="primary" onclick="speak(1)">Озвучить</button>
-      <button class="soft" onclick="speak(0.8)">Медленно</button>
-      <button class="soft" onclick="toggleAns()">Ответ</button>
+  <div class="wrap">
+    <h1>NL Schrijven Trainer · 155 карточек</h1>
+    <div class="filters" id="filters"></div>
+    <div class="card">
+      <div class="meta">
+        <span id="metaTopic"></span>
+        <span id="metaProgress"></span>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <div class="ru" id="ru"></div>
+      <input class="input-box" id="answerInput" type="text" placeholder="Введите пропущенную часть" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+      <div class="feedback" id="feedback"></div>
+      <div class="row">
+        <button class="btn primary" onclick="checkAnswer()">Проверить</button>
+        <button class="btn soft" onclick="showAnswer()">Ответ</button>
+      </div>
+      <div class="row">
+        <button class="btn soft" onclick="speak(1)">🔊 Озвучить</button>
+        <button class="btn soft" onclick="speak(0.8)">🐢 Медленно</button>
+      </div>
+      <div class="row">
+        <button class="btn bad-btn" onclick="rate(false)">Снова</button>
+        <button class="btn ok-btn" onclick="rate(true)">Знаю</button>
+      </div>
     </div>
-    <div class="row">
-      <button class="bad" onclick="rate(false)">Снова</button>
-      <button class="ok" onclick="rate(true)">Знаю</button>
+    <div class="footer-actions">
+      <button class="link-btn" onclick="resetProgress()">Сбросить прогресс</button>
     </div>
+    <div class="hint-line">iPhone: Safari → Поделиться → На экран «Домой». Голос nl-NL берётся из настроек iOS.</div>
   </div>
+
   <script>
-    const cards = [
-      { nl: "Vorige week ben ik naar Amsterdam gegaan.", hint: "gaan → zijn (движение в цель)", ru: "На прошлой неделе я поехал в Амстердам." },
-      { nl: "Ik heb gisteren het eten gemaakt.", hint: "maken → hebben (прямой объект)", ru: "Вчера я приготовил еду." },
-      { nl: "Ik heb mijn paspoort meegenomen.", hint: "meenemen → heb ... meegenomen", ru: "Я взял с собой паспорт." },
-      { nl: "De trein is om 09:00 aangekomen.", hint: "aankomen → is ... aangekomen", ru: "Поезд прибыл в 09:00." },
-      { nl: "Ik ben op tijd ingestapt.", hint: "instappen → ben ... ingestapt", ru: "Я вовремя сел в транспорт." },
-      { nl: "Ik blijf thuis, omdat het regent.", hint: "omdat → глагол в конце", ru: "Я остаюсь дома, потому что идёт дождь." }
+    const TOPICS = [
+      { id: "all", label: "Все (155)" },
+      { id: "verbs", label: "Частые глаголы (55)" },
+      { id: "perfectum", label: "Perfectum (35)" },
+      { id: "separable", label: "Разделяемые (35)" },
+      { id: "conjunctions", label: "Союзы (30)" }
     ];
-    const storeKey = "nl_srs_v1";
-    const state = JSON.parse(localStorage.getItem(storeKey) || "{}");
-    let idx = 0;
+
+    const CARDS = [{"topic": "verbs", "prompt": "beginnen — ___ (Perfectum)", "full": "Ik ben op tijd begonnen.", "expected": "is begonnen", "ru": "начинать", "why": "is / zijn · imperfectum: begon, begonnen"}, {"topic": "verbs", "prompt": "begrijpen — ___ (Perfectum)", "full": "Ik heb het goed begrepen.", "expected": "heeft begrepen", "ru": "понимать", "why": "hebben · imperfectum: begreep, begrepen"}, {"topic": "verbs", "prompt": "blijven — ___ (Perfectum)", "full": "Ik ben thuis gebleven.", "expected": "is gebleven", "ru": "оставаться", "why": "is / zijn · imperfectum: bleef, bleven"}, {"topic": "verbs", "prompt": "brengen — ___ (Perfectum)", "full": "Hij heeft het pakket gebracht.", "expected": "heeft gebracht", "ru": "приносить", "why": "hebben · imperfectum: bracht, brachten"}, {"topic": "verbs", "prompt": "denken — ___ (Perfectum)", "full": "Ik heb aan jou gedacht.", "expected": "heeft gedacht", "ru": "думать", "why": "hebben · imperfectum: dacht, dachten"}, {"topic": "verbs", "prompt": "doen — ___ (Perfectum)", "full": "Wat heb je gedaan?", "expected": "heeft gedaan", "ru": "делать", "why": "hebben · imperfectum: deed, deden"}, {"topic": "verbs", "prompt": "dragen — ___ (Perfectum)", "full": "Zij heeft een jas gedragen.", "expected": "heeft gedragen", "ru": "носить (одежду/вещи)", "why": "hebben · imperfectum: droeg, droegen"}, {"topic": "verbs", "prompt": "drinken — ___ (Perfectum)", "full": "Ik heb koffie gedronken.", "expected": "heeft gedronken", "ru": "пить", "why": "hebben · imperfectum: dronk, dronken"}, {"topic": "verbs", "prompt": "eten — ___ (Perfectum)", "full": "We hebben samen gegeten.", "expected": "heeft gegeten", "ru": "есть", "why": "hebben · imperfectum: at, aten"}, {"topic": "verbs", "prompt": "gaan — ___ (Perfectum)", "full": "Ik ben naar huis gegaan.", "expected": "is gegaan", "ru": "идти, ехать", "why": "is / zijn · imperfectum: ging, gingen"}, {"topic": "verbs", "prompt": "geven — ___ (Perfectum)", "full": "Hij heeft mij een tip gegeven.", "expected": "heeft gegeven", "ru": "давать", "why": "hebben · imperfectum: gaf, gaven"}, {"topic": "verbs", "prompt": "hebben — ___ (Perfectum)", "full": "Ik heb geen tijd gehad.", "expected": "heeft gehad", "ru": "иметь", "why": "hebben · imperfectum: had, hadden"}, {"topic": "verbs", "prompt": "helpen — ___ (Perfectum)", "full": "Zij heeft mij geholpen.", "expected": "heeft geholpen", "ru": "помогать", "why": "hebben · imperfectum: hielp, hielpen"}, {"topic": "verbs", "prompt": "houden — ___ (Perfectum)", "full": "Ik heb de deur gehouden.", "expected": "heeft gehouden", "ru": "держать", "why": "hebben · imperfectum: hield, hielden"}, {"topic": "verbs", "prompt": "kiezen — ___ (Perfectum)", "full": "Ik heb deze cursus gekozen.", "expected": "heeft gekozen", "ru": "выбирать", "why": "hebben · imperfectum: koos, kozen"}, {"topic": "verbs", "prompt": "kijken — ___ (Perfectum)", "full": "We hebben tv gekeken.", "expected": "heeft gekeken", "ru": "смотреть", "why": "hebben · imperfectum: keek, keken"}, {"topic": "verbs", "prompt": "komen — ___ (Perfectum)", "full": "De trein is op tijd gekomen.", "expected": "is gekomen", "ru": "приходить, приезжать", "why": "is / zijn · imperfectum: kwam, kwamen"}, {"topic": "verbs", "prompt": "kopen — ___ (Perfectum)", "full": "Ik heb een kaartje gekocht.", "expected": "heeft gekocht", "ru": "покупать", "why": "hebben · imperfectum: kocht, kochten"}, {"topic": "verbs", "prompt": "krijgen — ___ (Perfectum)", "full": "Ik heb een brief gekregen.", "expected": "heeft gekregen", "ru": "получать", "why": "hebben · imperfectum: kreeg, kregen"}, {"topic": "verbs", "prompt": "kunnen — ___ (Perfectum)", "full": "Ik heb het niet gekund.", "expected": "heeft gekund", "ru": "мочь, уметь", "why": "hebben · imperfectum: kon, konden"}, {"topic": "verbs", "prompt": "lachen — ___ (Perfectum)", "full": "We hebben veel gelachen.", "expected": "heeft gelachen", "ru": "смеяться", "why": "hebben · imperfectum: lachte, lachten"}, {"topic": "verbs", "prompt": "laten — ___ (Perfectum)", "full": "Ik heb het boek gelaten.", "expected": "heeft gelaten", "ru": "оставлять, позволять", "why": "hebben · imperfectum: liet, lieten"}, {"topic": "verbs", "prompt": "lezen — ___ (Perfectum)", "full": "Ik heb de e-mail gelezen.", "expected": "heeft gelezen", "ru": "читать", "why": "hebben · imperfectum: las, lazen"}, {"topic": "verbs", "prompt": "liggen — ___ (Perfectum)", "full": "De sleutel heeft op tafel gelegen.", "expected": "heeft gelegen", "ru": "лежать", "why": "hebben · imperfectum: lag, lagen"}, {"topic": "verbs", "prompt": "lijken — ___ (Perfectum)", "full": "Het heeft zo geleken.", "expected": "heeft geleken", "ru": "казаться, выглядеть", "why": "hebben · imperfectum: leek, leken"}, {"topic": "verbs", "prompt": "lopen — ___ (Perfectum)", "full": "Ik ben naar het station gelopen.", "expected": "is gelopen", "ru": "идти пешком, бежать", "why": "(is) / hebben · imperfectum: liep, liepen"}, {"topic": "verbs", "prompt": "moeten — ___ (Perfectum)", "full": "Ik heb vroeg gemoeten.", "expected": "heeft gemoeten", "ru": "быть должным", "why": "hebben · imperfectum: moest, moesten"}, {"topic": "verbs", "prompt": "mogen — ___ (Perfectum)", "full": "Ik heb dat niet gemogen.", "expected": "heeft gemogen", "ru": "иметь разрешение", "why": "hebben · imperfectum: mocht, mochten"}, {"topic": "verbs", "prompt": "nemen — ___ (Perfectum)", "full": "Ik heb de bus genomen.", "expected": "heeft genomen", "ru": "брать", "why": "hebben · imperfectum: nam, namen"}, {"topic": "verbs", "prompt": "rijden — ___ (Perfectum)", "full": "Ik ben naar Utrecht gereden.", "expected": "is gereden", "ru": "ехать (в транспорте/водить)", "why": "(is) / hebben · imperfectum: reed, reden"}, {"topic": "verbs", "prompt": "roepen — ___ (Perfectum)", "full": "Hij heeft mijn naam geroepen.", "expected": "heeft geroepen", "ru": "звать, кричать", "why": "hebben · imperfectum: riep, riepen"}, {"topic": "verbs", "prompt": "schijnen — ___ (Perfectum)", "full": "De zon heeft geschenen.", "expected": "heeft geschenen", "ru": "светить, казаться", "why": "hebben · imperfectum: scheen, schenen"}, {"topic": "verbs", "prompt": "schrijven — ___ (Perfectum)", "full": "Ik heb een brief geschreven.", "expected": "heeft geschreven", "ru": "писать", "why": "hebben · imperfectum: schreef, schreven"}, {"topic": "verbs", "prompt": "slapen — ___ (Perfectum)", "full": "Ik heb goed geslapen.", "expected": "heeft geslapen", "ru": "спать", "why": "hebben · imperfectum: sliep, sliepen"}, {"topic": "verbs", "prompt": "sluiten — ___ (Perfectum)", "full": "De winkel heeft gesloten.", "expected": "heeft gesloten", "ru": "закрывать", "why": "hebben · imperfectum: sloot, sloten"}, {"topic": "verbs", "prompt": "snijden — ___ (Perfectum)", "full": "Ik heb het brood gesneden.", "expected": "heeft gesneden", "ru": "резать", "why": "hebben · imperfectum: sneed, sneden"}, {"topic": "verbs", "prompt": "spreken — ___ (Perfectum)", "full": "We hebben Nederlands gesproken.", "expected": "heeft gesproken", "ru": "говорить", "why": "hebben · imperfectum: sprak, spraken"}, {"topic": "verbs", "prompt": "staan — ___ (Perfectum)", "full": "De auto heeft buiten gestaan.", "expected": "heeft gestaan", "ru": "стоять", "why": "hebben · imperfectum: stond, stonden"}, {"topic": "verbs", "prompt": "stelen — ___ (Perfectum)", "full": "Iemand heeft mijn fiets gestolen.", "expected": "heeft gestolen", "ru": "красть", "why": "hebben · imperfectum: stal, stalen"}, {"topic": "verbs", "prompt": "vallen — ___ (Perfectum)", "full": "Ik ben gevallen.", "expected": "is gevallen", "ru": "падать", "why": "is / zijn · imperfectum: viel, vielen"}, {"topic": "verbs", "prompt": "vergeten — ___ (Perfectum)", "full": "Ik heb mijn paspoort vergeten.", "expected": "heeft vergeten", "ru": "забывать", "why": "(is) / hebben · imperfectum: vergat, vergaten"}, {"topic": "verbs", "prompt": "verliezen — ___ (Perfectum)", "full": "Ik heb mijn sleutel verloren.", "expected": "heeft verloren", "ru": "терять", "why": "hebben · imperfectum: verloor, verloren"}, {"topic": "verbs", "prompt": "vertrekken — ___ (Perfectum)", "full": "De trein is om 08:00 vertrokken.", "expected": "is vertrokken", "ru": "уезжать, отправляться", "why": "is / zijn · imperfectum: vertrok, vertrokken"}, {"topic": "verbs", "prompt": "vinden — ___ (Perfectum)", "full": "Ik heb het antwoord gevonden.", "expected": "heeft gevonden", "ru": "находить, считать", "why": "hebben · imperfectum: vond, vonden"}, {"topic": "verbs", "prompt": "vragen — ___ (Perfectum)", "full": "Ik heb de weg gevraagd.", "expected": "heeft gevraagd", "ru": "спрашивать", "why": "hebben · imperfectum: vroeg, vroegen"}, {"topic": "verbs", "prompt": "wassen — ___ (Perfectum)", "full": "Ik heb de kleren gewassen.", "expected": "heeft gewassen", "ru": "мыть, стирать", "why": "hebben · imperfectum: waste, wasten"}, {"topic": "verbs", "prompt": "weten — ___ (Perfectum)", "full": "Ik heb het niet geweten.", "expected": "heeft geweten", "ru": "знать", "why": "hebben · imperfectum: wist, wisten"}, {"topic": "verbs", "prompt": "willen — ___ (Perfectum)", "full": "Ik heb dat altijd gewild.", "expected": "heeft gewild", "ru": "хотеть", "why": "hebben · imperfectum: wilde / wou, wilden"}, {"topic": "verbs", "prompt": "worden — ___ (Perfectum)", "full": "Het is koud geworden.", "expected": "is geworden", "ru": "становиться", "why": "is / zijn · imperfectum: werd, werden"}, {"topic": "verbs", "prompt": "zeggen — ___ (Perfectum)", "full": "Wat heeft hij gezegd?", "expected": "heeft gezegd", "ru": "говорить, сказать", "why": "hebben · imperfectum: zei, zeiden"}, {"topic": "verbs", "prompt": "zien — ___ (Perfectum)", "full": "Ik heb jou gezien.", "expected": "heeft gezien", "ru": "видеть", "why": "hebben · imperfectum: zag, zagen"}, {"topic": "verbs", "prompt": "zijn — ___ (Perfectum)", "full": "Ik ben gisteren ziek geweest.", "expected": "is geweest", "ru": "быть", "why": "is / zijn · imperfectum: was, waren"}, {"topic": "verbs", "prompt": "zitten — ___ (Perfectum)", "full": "Ik heb in de trein gezeten.", "expected": "heeft gezeten", "ru": "сидеть", "why": "hebben · imperfectum: zat, zaten"}, {"topic": "verbs", "prompt": "zoeken — ___ (Perfectum)", "full": "Ik heb mijn bril gezocht.", "expected": "heeft gezocht", "ru": "искать", "why": "hebben · imperfectum: zocht, zochten"}, {"topic": "verbs", "prompt": "zullen — ___ (Perfectum)", "full": "Dat zou ik niet doen.", "expected": "---", "ru": "буду / бы (вспом. глагол)", "why": "imperfectum: zou, zouden"}, {"topic": "perfectum", "prompt": "Vorige week ___ ik naar Amsterdam ___ (gaan).", "full": "Vorige week ben ik naar Amsterdam gegaan.", "expected": "ben gegaan", "ru": "На прошлой неделе я поехал в Амстердам.", "why": "gaan + пункт назначения → zijn + gegaan."}, {"topic": "perfectum", "prompt": "Ik ___ gisteren het eten ___ (maken).", "full": "Ik heb gisteren het eten gemaakt.", "expected": "heb gemaakt", "ru": "Вчера я приготовил еду.", "why": "Есть прямой объект (het eten) → hebben + gemaakt."}, {"topic": "perfectum", "prompt": "Gisteren ___ ik op tijd op mijn werk ___ (komen).", "full": "Gisteren ben ik op tijd op mijn werk gekomen.", "expected": "ben gekomen", "ru": "Вчера я вовремя пришёл на работу.", "why": "komen → zijn + gekomen."}, {"topic": "perfectum", "prompt": "Ik ___ vanochtend een e-mail ___ (sturen).", "full": "Ik heb vanochtend een e-mail gestuurd.", "expected": "heb gestuurd", "ru": "Сегодня утром я отправил письмо.", "why": "Есть прямой объект → hebben + gestuurd."}, {"topic": "perfectum", "prompt": "Het hele weekend ___ ik thuis ___ (blijven).", "full": "Het hele weekend ben ik thuis gebleven.", "expected": "ben gebleven", "ru": "Все выходные я оставался дома.", "why": "blijven → zijn + gebleven."}, {"topic": "perfectum", "prompt": "Ik ___ gisteren naar mijn werk ___ (fietsen).", "full": "Ik ben gisteren naar mijn werk gefietst.", "expected": "ben gefietst", "ru": "Вчера я поехал на работу на велосипеде.", "why": "Цель движения (naar mijn werk) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ gisteren een uur ___ (fietsen).", "full": "Ik heb gisteren een uur gefietst.", "expected": "heb gefietst", "ru": "Вчера я час катался на велосипеде.", "why": "Процесс по времени без цели → hebben."}, {"topic": "perfectum", "prompt": "Wij ___ vorige maand naar Utrecht ___ (verhuizen).", "full": "Wij zijn vorige maand naar Utrecht verhuisd.", "expected": "zijn verhuisd", "ru": "В прошлом месяце мы переехали в Утрехт.", "why": "verhuizen (смена места жительства) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ de rekening al ___ (betalen).", "full": "Ik heb de rekening al betaald.", "expected": "heb betaald", "ru": "Я уже оплатил счёт.", "why": "Прямой объект (de rekening) → hebben."}, {"topic": "perfectum", "prompt": "Hij ___ om zeven uur ___ (opstaan).", "full": "Hij is om zeven uur opgestaan.", "expected": "is opgestaan", "ru": "Он встал в семь часов.", "why": "opstaan (смена состояния) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ gisteren een afspraak ___ (maken).", "full": "Ik heb gisteren een afspraak gemaakt.", "expected": "heb gemaakt", "ru": "Вчера я записался на приём.", "why": "Прямой объект (een afspraak) → hebben."}, {"topic": "perfectum", "prompt": "Zij ___ gisteren met de auto ___ (rijden).", "full": "Zij is gisteren met de auto gereden.", "expected": "is gereden", "ru": "Она вчера ехала на машине.", "why": "rijden в значении поездки → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ mijn huiswerk ___ (vergeten).", "full": "Ik heb mijn huiswerk vergeten.", "expected": "heb vergeten", "ru": "Я забыл домашнее задание.", "why": "В значении «не сделать/оставить» → hebben (допустимо и zijn в разговорном, но для Schrijven безопаснее hebben с объектом)."}, {"topic": "perfectum", "prompt": "De vergadering ___ om 10:00 ___ (beginnen).", "full": "De vergadering is om 10:00 begonnen.", "expected": "is begonnen", "ru": "Собрание началось в 10:00.", "why": "beginnen (изменение состояния) → zijn."}, {"topic": "perfectum", "prompt": "Wij ___ gisteren lang ___ (praten).", "full": "Wij hebben gisteren lang gepraat.", "expected": "hebben gepraat", "ru": "Мы вчера долго разговаривали.", "why": "Процесс на месте → hebben."}, {"topic": "perfectum", "prompt": "Ik ___ een nieuwe jas ___ (kopen).", "full": "Ik heb een nieuwe jas gekocht.", "expected": "heb gekocht", "ru": "Я купил новую куртку.", "why": "Прямой объект → hebben + gekocht."}, {"topic": "perfectum", "prompt": "Ze ___ gisteren naar de markt ___ (lopen).", "full": "Ze zijn gisteren naar de markt gelopen.", "expected": "zijn gelopen", "ru": "Они вчера пошли на рынок пешком.", "why": "Движение в цель → zijn + gelopen."}, {"topic": "perfectum", "prompt": "Ik ___ de brief ___ (lezen).", "full": "Ik heb de brief gelezen.", "expected": "heb gelezen", "ru": "Я прочитал письмо.", "why": "Прямой объект → hebben + gelezen."}, {"topic": "perfectum", "prompt": "De melk ___ zuur ___ (worden).", "full": "De melk is zuur geworden.", "expected": "is geworden", "ru": "Молоко скисло.", "why": "worden всегда идёт с zijn."}, {"topic": "perfectum", "prompt": "Ik ___ gisteren vroeg ___ (slapen).", "full": "Ik heb gisteren vroeg geslapen.", "expected": "heb geslapen", "ru": "Я вчера рано лёг спать / спал.", "why": "Состояние покоя → hebben + geslapen."}, {"topic": "perfectum", "prompt": "Zij ___ naar huis ___ (terugkeren).", "full": "Zij is naar huis teruggekeerd.", "expected": "is teruggekeerd", "ru": "Она вернулась домой.", "why": "Возвращение → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ de sleutel ___ (vinden).", "full": "Ik heb de sleutel gevonden.", "expected": "heb gevonden", "ru": "Я нашёл ключ.", "why": "Прямой объект → hebben + gevonden."}, {"topic": "perfectum", "prompt": "Wij ___ gisteren in het park ___ (wandelen).", "full": "Wij hebben gisteren in het park gewandeld.", "expected": "hebben gewandeld", "ru": "Мы вчера гуляли в парке.", "why": "Прогулка без цели в точку Б → hebben (или zijn при указании направления)."}, {"topic": "perfectum", "prompt": "De prijs ___ flink ___ (stijgen).", "full": "De prijs is flink gestegen.", "expected": "is gestegen", "ru": "Цена сильно выросла.", "why": "stijgen (изменение величины) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ het formulier ___ (invullen).", "full": "Ik heb het formulier ingevuld.", "expected": "heb ingevuld", "ru": "Я заполнил форму.", "why": "Прямой объект → hebben."}, {"topic": "perfectum", "prompt": "Hij ___ gisteren ziek ___ (worden).", "full": "Hij is gisteren ziek geworden.", "expected": "is geworden", "ru": "Он вчера заболел.", "why": "worden → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ mijn collega ___ (bellen).", "full": "Ik heb mijn collega gebeld.", "expected": "heb gebeld", "ru": "Я позвонил коллеге.", "why": "Прямой объект → hebben + gebeld."}, {"topic": "perfectum", "prompt": "De trein ___ plotseling ___ (stoppen).", "full": "De trein is plotseling gestopt.", "expected": "is gestopt", "ru": "Поезд внезапно остановился.", "why": "stoppen (остановка движения) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ twee kopjes koffie ___ (drinken).", "full": "Ik heb twee kopjes koffie gedronken.", "expected": "heb gedronken", "ru": "Я выпил две чашки кофе.", "why": "Прямой объект → hebben + gedronken."}, {"topic": "perfectum", "prompt": "We ___ gisteren naar de dokter ___ (gaan).", "full": "We zijn gisteren naar de dokter gegaan.", "expected": "zijn gegaan", "ru": "Мы вчера пошли к врачу.", "why": "gaan + цель → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ de deur ___ (sluiten).", "full": "Ik heb de deur gesloten.", "expected": "heb gesloten", "ru": "Я закрыл дверь.", "why": "Прямой объект → hebben + gesloten."}, {"topic": "perfectum", "prompt": "Hij ___ gisteren op tijd ___ (thuiskomen).", "full": "Hij is gisteren op tijd thuisgekomen.", "expected": "is thuisgekomen", "ru": "Он вчера вовремя пришёл домой.", "why": "thuiskomen → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ een vraag ___ (stellen).", "full": "Ik heb een vraag gesteld.", "expected": "heb gesteld", "ru": "Я задал вопрос.", "why": "Прямой объект → hebben."}, {"topic": "perfectum", "prompt": "De film ___ om 22:00 ___ (eindigen).", "full": "De film is om 22:00 geëindigd.", "expected": "is geëindigd", "ru": "Фильм закончился в 22:00.", "why": "eindigen (завершение процесса) → zijn."}, {"topic": "perfectum", "prompt": "Ik ___ mijn fiets ___ (repareren).", "full": "Ik heb mijn fiets gerepareerd.", "expected": "heb gerepareerd", "ru": "Я починил велосипед.", "why": "Прямой объект → hebben."}, {"topic": "separable", "prompt": "Gisteren ___ ik mijn OV-chipkaart ___ (meenemen).", "full": "Gisteren heb ik mijn OV-chipkaart meegenomen.", "expected": "heb meegenomen", "ru": "Вчера я взял с собой проездной.", "why": "meenemen + объект → heb meegenomen."}, {"topic": "separable", "prompt": "De trein ___ om 09:00 ___ (aankomen).", "full": "De trein is om 09:00 aangekomen.", "expected": "is aangekomen", "ru": "Поезд прибыл в 09:00.", "why": "aankomen → is aangekomen."}, {"topic": "separable", "prompt": "Ik ___ op tijd op het station ___ (instappen).", "full": "Ik ben op tijd op het station ingestapt.", "expected": "ben ingestapt", "ru": "Я вовремя сел в транспорт на вокзале.", "why": "instappen → ben ingestapt."}, {"topic": "separable", "prompt": "Ik ___ mijn paspoort ___ (meenemen, наст. время).", "full": "Ik neem mijn paspoort mee.", "expected": "neem mee", "ru": "Я беру с собой паспорт.", "why": "В настоящем времени приставка mee уходит в конец."}, {"topic": "separable", "prompt": "De trein ___ om acht uur ___ (aankomen, наст. время).", "full": "De trein komt om acht uur aan.", "expected": "komt aan", "ru": "Поезд прибывает в восемь часов.", "why": "В настоящем времени приставка aan уходит в конец."}, {"topic": "separable", "prompt": "Ik ___ morgen vroeg ___ (instappen, наст. время).", "full": "Ik stap morgen vroeg in.", "expected": "stap in", "ru": "Я завтра рано сажусь в транспорт.", "why": "В настоящем времени приставка in уходит в конец."}, {"topic": "separable", "prompt": "Hoe laat ___ jullie gisteren ___ (aankomen)?", "full": "Hoe laat zijn jullie gisteren aangekomen?", "expected": "zijn aangekomen", "ru": "Во сколько вы вчера прибыли?", "why": "aankomen → zijn + aangekomen."}, {"topic": "separable", "prompt": "Ik ___ vanochtend te laat in de bus ___ (instappen).", "full": "Ik ben vanochtend te laat ingestapt.", "expected": "ben ingestapt", "ru": "Сегодня утром я слишком поздно сел в автобус.", "why": "instappen → ben ingestapt."}, {"topic": "separable", "prompt": "Heb je je ID-kaart ___? (meenemen, причастие)", "full": "Heb je je ID-kaart meegenomen?", "expected": "meegenomen", "ru": "Ты взял с собой удостоверение личности?", "why": "Причастие сильного глагола: meegenomen."}, {"topic": "separable", "prompt": "We ___ op het volgende station ___ (uitstappen, наст. время).", "full": "We stappen op het volgende station uit.", "expected": "stappen uit", "ru": "Мы выходим на следующей станции.", "why": "uitstappen в настоящем времени: приставка uit в конце."}, {"topic": "separable", "prompt": "Ik ___ gisteren bij de HEMA ___ (uitstappen).", "full": "Ik ben gisteren bij de HEMA uitgestapt.", "expected": "ben uitgestapt", "ru": "Я вчера вышел у HEMA.", "why": "uitstappen → ben uitgestapt."}, {"topic": "separable", "prompt": "Zij ___ het licht ___ (aandoen, наст. время).", "full": "Zij doet het licht aan.", "expected": "doet aan", "ru": "Она включает свет.", "why": "aandoen в настоящем времени: doet ... aan."}, {"topic": "separable", "prompt": "Ik ___ de televisie ___ (uitzetten, наст. время).", "full": "Ik zet de televisie uit.", "expected": "zet uit", "ru": "Я выключаю телевизор.", "why": "uitzetten в настоящем времени: zet ... uit."}, {"topic": "separable", "prompt": "Heb je de computer ___? (afsluiten, причастие)", "full": "Heb je de computer afgesloten?", "expected": "afgesloten", "ru": "Ты выключил компьютер?", "why": "afsluiten → afgesloten."}, {"topic": "separable", "prompt": "Ik ___ morgen om 08:00 ___ (opbellen, наст. время).", "full": "Ik bel morgen om 08:00 op.", "expected": "bel op", "ru": "Я завтра позвоню в 08:00.", "why": "opbellen в настоящем времени: bel ... op."}, {"topic": "separable", "prompt": "Ik ___ mijn manager gisteren ___ (opbellen).", "full": "Ik heb mijn manager gisteren opgebeld.", "expected": "heb opgebeld", "ru": "Я вчера позвонил менеджеру.", "why": "opbellen → heb opgebeld."}, {"topic": "separable", "prompt": "We ___ de afspraak ___ (afzeggen, наст. время).", "full": "We zeggen de afspraak af.", "expected": "zeggen af", "ru": "Мы отменяем встречу.", "why": "afzeggen в настоящем времени: zeggen ... af."}, {"topic": "separable", "prompt": "De klant ___ de afspraak ___ (afzeggen, Perfectum).", "full": "De klant heeft de afspraak afgezegd.", "expected": "heeft afgezegd", "ru": "Клиент отменил встречу.", "why": "afzeggen → heeft afgezegd."}, {"topic": "separable", "prompt": "Ik ___ de boodschappen ___ (uitpakken, Perfectum).", "full": "Ik heb de boodschappen uitgepakt.", "expected": "heb uitgepakt", "ru": "Я распаковал продукты.", "why": "uitpakken → heb uitgepakt."}, {"topic": "separable", "prompt": "Kun je de deur ___? (openmaken)", "full": "Kun je de deur openmaken?", "expected": "openmaken", "ru": "Можешь открыть дверь?", "why": "После модального глагола инфинитив стоит слитно."}, {"topic": "separable", "prompt": "Ik ___ elke dag de krant ___ (doorlezen, наст. время).", "full": "Ik lees elke dag de krant door.", "expected": "lees door", "ru": "Я каждый день просматриваю газету.", "why": "doorlezen в настоящем времени: lees ... door."}, {"topic": "separable", "prompt": "Hij ___ zijn jas ___ (uittrekken, Perfectum).", "full": "Hij heeft zijn jas uitgedaan.", "expected": "heeft uitgedaan", "ru": "Он снял куртку (или uitgetrokken).", "why": "uittrekken/uitdoen в Perfectum: приставка + ge + корень."}, {"topic": "separable", "prompt": "Wij ___ de kinderen ___ (ophalen, наст. время).", "full": "Wij halen de kinderen op.", "expected": "halen op", "ru": "Мы забираем детей.", "why": "ophalen в настоящем времени: halen ... op."}, {"topic": "separable", "prompt": "Ik ___ mijn pakketje ___ (ophalen, Perfectum).", "full": "Ik heb mijn pakketje opgehaald.", "expected": "heb opgehaald", "ru": "Я забрал посылку.", "why": "ophalen → heb opgehaald."}, {"topic": "separable", "prompt": "Zij ___ het formulier ___ (opsturen, Perfectum).", "full": "Zij heeft het formulier opgestuurd.", "expected": "heeft opgestuurd", "ru": "Она отправила форму.", "why": "opsturen → heeft opgestuurd."}, {"topic": "separable", "prompt": "Ik ___ een cursus Nederlands ___ (beginnen, наст. время).", "full": "Ik begin met een cursus Nederlands.", "expected": "begin", "ru": "Я начинаю курс нидерландского.", "why": "Базовый глагол начала курса."}, {"topic": "separable", "prompt": "Hij ___ de koffer ___ (inpakken, Perfectum).", "full": "Hij heeft de koffer ingepakt.", "expected": "heeft ingepakt", "ru": "Он собрал чемодан.", "why": "inpakken → heeft ingepakt."}, {"topic": "separable", "prompt": "Ik ___ morgen vroeg ___ (opstaan, наст. время).", "full": "Ik sta morgen vroeg op.", "expected": "sta op", "ru": "Я завтра рано встаю.", "why": "opstaan в настоящем времени: sta ... op."}, {"topic": "separable", "prompt": "De cursus ___ in januari ___ (beginnen, наст. время).", "full": "De cursus begint in januari.", "expected": "begint", "ru": "Курс начинается в январе.", "why": "beginnen — неразделяемый глагол."}, {"topic": "separable", "prompt": "Ik ___ mijn fout ___ (toegeven, Perfectum).", "full": "Ik heb mijn fout toegegeven.", "expected": "heb toegegeven", "ru": "Я признал свою ошибку.", "why": "toegeven → heb toegegeven."}, {"topic": "separable", "prompt": "Zij ___ het raam ___ (openzetten, наст. время).", "full": "Zij zet het raam open.", "expected": "zet open", "ru": "Она открывает окно.", "why": "openzetten → zet ... open."}, {"topic": "separable", "prompt": "Ik ___ de vergadering ___ (voorbereiden, Perfectum).", "full": "Ik heb de vergadering voorbereid.", "expected": "heb voorbereid", "ru": "Я подготовил встречу.", "why": "voorbereiden → heb voorbereid."}, {"topic": "separable", "prompt": "We ___ de gasten ___ (ontvangen, Perfectum).", "full": "We hebben de gasten ontvangen.", "expected": "hebben ontvangen", "ru": "Мы встретили гостей.", "why": "ontvangen — неразделяемый (без ge-)."}, {"topic": "separable", "prompt": "Ik ___ de trein ___ (missen, Perfectum).", "full": "Ik heb de trein gemist.", "expected": "heb gemist", "ru": "Я опоздал на поезд.", "why": "missen → heb gemist."}, {"topic": "separable", "prompt": "Zij ___ de bus ___ (halen, Perfectum).", "full": "Zij heeft de bus gehaald.", "expected": "heeft gehaald", "ru": "Она успела на автобус.", "why": "halen → heeft gehaald."}, {"topic": "conjunctions", "prompt": "Ik blijf thuis, ___ het regent (прямой порядок).", "full": "Ik blijf thuis, want het regent.", "expected": "want", "ru": "Я остаюсь дома, потому что идёт дождь.", "why": "want = прямой порядок слов."}, {"topic": "conjunctions", "prompt": "Ik blijf thuis, ___ het hard regent (глагол в конце).", "full": "Ik blijf thuis, omdat het hard regent.", "expected": "omdat", "ru": "Я остаюсь дома, потому что идёт сильный дождь.", "why": "omdat отправляет спрягаемый глагол в конец."}, {"topic": "conjunctions", "prompt": "Ik leg het klaar, ___ ik morgen op tijd kan vertrekken.", "full": "Ik leg het klaar, zodat ik morgen op tijd kan vertrekken.", "expected": "zodat", "ru": "Я готовлю это заранее, чтобы завтра выйти вовремя.", "why": "zodat = цель/результат, глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik wil komen, ___ ik moet werken.", "full": "Ik wil komen, maar ik moet werken.", "expected": "maar", "ru": "Я хочу прийти, но мне нужно работать.", "why": "maar = противопоставление, прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik neem een paraplu mee, ___ het misschien gaat regenen.", "full": "Ik neem een paraplu mee, omdat het misschien gaat regenen.", "expected": "omdat", "ru": "Я беру зонт, потому что, возможно, пойдёт дождь.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik stuur een e-mail, ___ de docent weet dat ik ziek ben.", "full": "Ik stuur een e-mail, zodat de docent weet dat ik ziek ben.", "expected": "zodat", "ru": "Я отправляю письмо, чтобы преподаватель знал, что я болен.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik kan vandaag niet komen, ___ ik heb geen tijd.", "full": "Ik kan vandaag niet komen, want ik heb geen tijd.", "expected": "want", "ru": "Я не могу сегодня прийти, потому что у меня нет времени.", "why": "want + прямой порядок."}, {"topic": "conjunctions", "prompt": "De trein is laat, ___ ik ben toch op tijd.", "full": "De trein is laat, maar ik ben toch op tijd.", "expected": "maar", "ru": "Поезд опаздывает, но я всё равно вовремя.", "why": "maar + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik oefen elke dag, ___ ik het examen haal.", "full": "Ik oefen elke dag, zodat ik het examen haal.", "expected": "zodat", "ru": "Я тренируюсь каждый день, чтобы сдать экзамен.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik bel de huisarts, ___ ik koorts heb.", "full": "Ik bel de huisarts, omdat ik koorts heb.", "expected": "omdat", "ru": "Я звоню врачу, потому что у меня температура.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ze wilde fietsen, ___ haar band was lek.", "full": "Ze wilde fietsen, want haar band was lek.", "expected": "want", "ru": "Она хотела поехать на велосипеде, но колесо было спущено (причина).", "why": "want + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik spreek langzaam, ___ iedereen mij begrijpt.", "full": "Ik spreek langzaam, zodat iedereen mij begrijpt.", "expected": "zodat", "ru": "Я говорю медленно, чтобы все меня понимали.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "We hebben gebeld, ___ niemand nam op.", "full": "We hebben gebeld, maar niemand nam op.", "expected": "maar", "ru": "Мы звонили, но никто не взял трубку.", "why": "maar + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik kan niet rijden, ___ ik geen rijbewijs heb.", "full": "Ik kan niet rijden, omdat ik geen rijbewijs heb.", "expected": "omdat", "ru": "Я не могу вести машину, потому что у меня нет прав.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik zet een wekker, ___ ik niet te laat kom.", "full": "Ik zet een wekker, zodat ik niet te laat kom.", "expected": "zodat", "ru": "Я ставлю будильник, чтобы не опоздать.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik blijf nog even, ___ ik wil het afmaken.", "full": "Ik blijf nog even, want ik wil het afmaken.", "expected": "want", "ru": "Я ещё немного останусь, потому что хочу доделать.", "why": "want + прямой порядок."}, {"topic": "conjunctions", "prompt": "Hij is moe, ___ hij gaat toch naar de les.", "full": "Hij is moe, maar hij gaat toch naar de les.", "expected": "maar", "ru": "Он устал, но всё равно идёт на занятие.", "why": "maar + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik schrijf het op, ___ ik het niet vergeet.", "full": "Ik schrijf het op, zodat ik het niet vergeet.", "expected": "zodat", "ru": "Я записываю это, чтобы не забыть.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik heb geen OV-chipkaart, ___ ik koop een los kaartje.", "full": "Ik heb geen OV-chipkaart, want ik koop een los kaartje.", "expected": "want", "ru": "У меня нет проездного, поэтому/поскольку я покупаю разовый билет.", "why": "want + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ze werkt parttime, ___ ze meer tijd voor haar gezin heeft.", "full": "Ze werkt parttime, omdat ze meer tijd voor haar gezin heeft.", "expected": "omdat", "ru": "Она работает неполный день, потому что у неё больше времени на семью.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik koop een kaartje vooraf, ___ ik niet in de rij hoef te staan.", "full": "Ik koop een kaartje vooraf, zodat ik niet in de rij hoef te staan.", "expected": "zodat", "ru": "Я покупаю билет заранее, чтобы не стоять в очереди.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik wilde de brief sturen, ___ de postzegels waren op.", "full": "Ik wilde de brief sturen, maar de postzegels waren op.", "expected": "maar", "ru": "Я хотел отправить письмо, но марки закончились.", "why": "maar + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik kom later, ___ de bus vertraging had.", "full": "Ik kom later, omdat de bus vertraging had.", "expected": "omdat", "ru": "Я приду позже, потому что автобус задержался.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "We sturen een herinnering, ___ de klant op tijd betaalt.", "full": "We sturen een herinnering, zodat de klant op tijd betaalt.", "expected": "zodat", "ru": "Мы отправляем напоминание, чтобы клиент вовремя оплатил.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik blijf binnen, ___ het vriest.", "full": "Ik blijf binnen, want het vriest.", "expected": "want", "ru": "Я остаюсь внутри, потому что мороз.", "why": "want + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik heb de afspraak verzet, ___ ik op die dag niet kan.", "full": "Ik heb de afspraak verzet, omdat ik op die dag niet kan.", "expected": "omdat", "ru": "Я перенёс встречу, потому что в этот день не могу.", "why": "omdat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik neem mijn laptop mee, ___ ik in de trein kan werken.", "full": "Ik neem mijn laptop mee, zodat ik in de trein kan werken.", "expected": "zodat", "ru": "Я беру ноутбук, чтобы можно было поработать в поезде.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Het is duur, ___ het is wel goed.", "full": "Het is duur, maar het is wel goed.", "expected": "maar", "ru": "Это дорого, но зато хорошо.", "why": "maar + прямой порядок."}, {"topic": "conjunctions", "prompt": "Ik heb het nog een keer uitgelegd, ___ het nu duidelijk is.", "full": "Ik heb het nog een keer uitgelegd, zodat het nu duidelijk is.", "expected": "zodat", "ru": "Я объяснил ещё раз, чтобы теперь было понятно.", "why": "zodat + глагол в конце."}, {"topic": "conjunctions", "prompt": "Ik ga vroeg naar bed, ___ ik morgen fris ben.", "full": "Ik ga vroeg naar bed, omdat ik morgen fris ben.", "expected": "omdat", "ru": "Я рано ложусь спать, потому что завтра буду бодрым.", "why": "omdat + глагол в конце."}];
+
+    const STORE_KEY = "nl_schrijven_srs_v3";
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { state = {}; }
+    let currentTopic = "verbs";
+    let currentIdx = 0;
+
+    function norm(s) {
+      return (s || "").toLowerCase().trim().replace(/\s+/g, " ").replace(/[.,!?]+$/g, "");
+    }
+
+    function filteredIndices() {
+      return CARDS.map((c, i) => ({ c, i }))
+        .filter(x => currentTopic === "all" || x.c.topic === currentTopic)
+        .map(x => x.i);
+    }
+
+    function renderFilters() {
+      const box = document.getElementById("filters");
+      box.innerHTML = "";
+      TOPICS.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (t.id === currentTopic ? " active" : "");
+        btn.textContent = t.label;
+        btn.onclick = () => { currentTopic = t.id; renderFilters(); pickNext(); };
+        box.appendChild(btn);
+      });
+    }
 
     function pickNext() {
-      const now = Date.now();
-      const due = cards.map((c, i) => ({ i, due: state[i]?.due || 0 })).sort((a, b) => a.due - b.due);
-      idx = due[0].i;
-      render();
+      const pool = filteredIndices();
+      const sorted = pool.sort((a, b) => (state[a]?.due || 0) - (state[b]?.due || 0));
+      currentIdx = sorted[0];
+      renderCard();
     }
-    function render() {
-      const c = cards[idx];
-      const box = state[idx]?.box || 0;
-      document.getElementById("meta").textContent = `Карточка ${idx + 1}/${cards.length} · уровень ${box}`;
-      document.getElementById("nl").textContent = c.nl;
-      const ans = document.getElementById("ans");
-      ans.style.display = "none";
-      ans.innerHTML = `<strong>${c.hint}</strong><br>${c.ru}`;
+
+    function renderCard() {
+      const c = CARDS[currentIdx];
+      const box = state[currentIdx]?.box || 0;
+      const pool = filteredIndices();
+      const pos = pool.indexOf(currentIdx) + 1;
+      const topicObj = TOPICS.find(t => t.id === c.topic);
+      document.getElementById("metaTopic").textContent = topicObj ? topicObj.label : "";
+      document.getElementById("metaProgress").textContent = `Карточка ${pos}/${pool.length} · ур. ${box}`;
+      document.getElementById("prompt").textContent = c.prompt;
+      document.getElementById("ru").textContent = c.ru;
+      document.getElementById("answerInput").value = "";
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.innerHTML = "";
     }
-    function toggleAns() {
-      const ans = document.getElementById("ans");
-      ans.style.display = ans.style.display === "block" ? "none" : "block";
+
+    function checkAnswer() {
+      const c = CARDS[currentIdx];
+      const userVal = norm(document.getElementById("answerInput").value);
+      const expVal = norm(c.expected);
+      const fb = document.getElementById("feedback");
+      if (!userVal) {
+        fb.className = "feedback info";
+        fb.innerHTML = "Введите ответ или нажмите «Ответ».";
+        return;
+      }
+      if (userVal === expVal || userVal === norm(c.full)) {
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>Верно!</strong><br>${c.full}<br><span style="opacity:.9">${c.why}</span>`;
+      } else {
+        fb.className = "feedback bad";
+        fb.innerHTML = `<strong>Почти.</strong> Правильно: <strong>${c.expected}</strong><br>${c.full}<br><span style="opacity:.9">${c.why}</span>`;
+      }
     }
+
+    function showAnswer() {
+      const c = CARDS[currentIdx];
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback info";
+      fb.innerHTML = `<strong>${c.expected}</strong><br>${c.full}<br><span style="opacity:.9">${c.why}</span>`;
+    }
+
     function speak(rate) {
       if (!("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(cards[idx].nl);
+      const u = new SpeechSynthesisUtterance(CARDS[currentIdx].full);
       const voices = speechSynthesis.getVoices();
       const nlVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("nl"));
       if (nlVoice) u.voice = nlVoice;
@@ -76,14 +226,27 @@
       u.rate = rate;
       speechSynthesis.speak(u);
     }
+
     function rate(known) {
-      const prev = state[idx]?.box || 0;
+      const prev = state[currentIdx]?.box || 0;
       const box = known ? Math.min(prev + 1, 5) : 0;
       const days = [0, 1, 3, 7, 14, 30][box];
-      state[idx] = { box, due: Date.now() + days * 86400000 };
-      localStorage.setItem(storeKey, JSON.stringify(state));
+      state[currentIdx] = { box, due: Date.now() + days * 86400000 };
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
       pickNext();
     }
+
+    function resetProgress() {
+      state = {};
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      pickNext();
+    }
+
+    document.getElementById("answerInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") checkAnswer();
+    });
+
+    renderFilters();
     pickNext();
   </script>
 </body>
