@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NL Perfectum Trainer</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 20px; background: #f4f5f7; color: #111; }
+    .card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .meta { font-size: 13px; color: #666; margin-bottom: 8px; }
+    .nl { font-size: 22px; font-weight: 600; margin: 12px 0; }
+    .ans { display: none; padding: 12px; border-radius: 12px; background: #eef3ff; margin: 12px 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button { flex: 1; min-width: 110px; padding: 12px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .primary { background: #1a56db; color: #fff; }
+    .soft { background: #e5e7eb; color: #111; }
+    .ok { background: #15803d; color: #fff; }
+    .bad { background: #b91c1c; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="meta" id="meta"></div>
+    <div class="nl" id="nl"></div>
+    <div class="ans" id="ans"></div>
+    <div class="row">
+      <button class="primary" onclick="speak(1)">Озвучить</button>
+      <button class="soft" onclick="speak(0.8)">Медленно</button>
+      <button class="soft" onclick="toggleAns()">Ответ</button>
+    </div>
+    <div class="row">
+      <button class="bad" onclick="rate(false)">Снова</button>
+      <button class="ok" onclick="rate(true)">Знаю</button>
+    </div>
+  </div>
+  <script>
+    const cards = [
+      { nl: "Vorige week ben ik naar Amsterdam gegaan.", hint: "gaan → zijn (движение в цель)", ru: "На прошлой неделе я поехал в Амстердам." },
+      { nl: "Ik heb gisteren het eten gemaakt.", hint: "maken → hebben (прямой объект)", ru: "Вчера я приготовил еду." },
+      { nl: "Ik heb mijn paspoort meegenomen.", hint: "meenemen → heb ... meegenomen", ru: "Я взял с собой паспорт." },
+      { nl: "De trein is om 09:00 aangekomen.", hint: "aankomen → is ... aangekomen", ru: "Поезд прибыл в 09:00." },
+      { nl: "Ik ben op tijd ingestapt.", hint: "instappen → ben ... ingestapt", ru: "Я вовремя сел в транспорт." },
+      { nl: "Ik blijf thuis, omdat het regent.", hint: "omdat → глагол в конце", ru: "Я остаюсь дома, потому что идёт дождь." }
+    ];
+    const storeKey = "nl_srs_v1";
+    const state = JSON.parse(localStorage.getItem(storeKey) || "{}");
+    let idx = 0;
+
+    function pickNext() {
+      const now = Date.now();
+      const due = cards.map((c, i) => ({ i, due: state[i]?.due || 0 })).sort((a, b) => a.due - b.due);
+      idx = due[0].i;
+      render();
+    }
+    function render() {
+      const c = cards[idx];
+      const box = state[idx]?.box || 0;
+      document.getElementById("meta").textContent = `Карточка ${idx + 1}/${cards.length} · уровень ${box}`;
+      document.getElementById("nl").textContent = c.nl;
+      const ans = document.getElementById("ans");
+      ans.style.display = "none";
+      ans.innerHTML = `<strong>${c.hint}</strong><br>${c.ru}`;
+    }
+    function toggleAns() {
+      const ans = document.getElementById("ans");
+      ans.style.display = ans.style.display === "block" ? "none" : "block";
+    }
+    function speak(rate) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(cards[idx].nl);
+      const voices = speechSynthesis.getVoices();
+      const nlVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("nl"));
+      if (nlVoice) u.voice = nlVoice;
+      u.lang = "nl-NL";
+      u.rate = rate;
+      speechSynthesis.speak(u);
+    }
+    function rate(known) {
+      const prev = state[idx]?.box || 0;
+      const box = known ? Math.min(prev + 1, 5) : 0;
+      const days = [0, 1, 3, 7, 14, 30][box];
+      state[idx] = { box, due: Date.now() + days * 86400000 };
+      localStorage.setItem(storeKey, JSON.stringify(state));
+      pickNext();
+    }
+    pickNext();
+  </script>
+</body>
+</html>
